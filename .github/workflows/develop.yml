@@ -65,7 +65,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          # Same arm64 image as the Build workflow. The macos-15 arm64 pool stopped
+          # acquiring runners in December 2026 while macos-latest (macos-26) kept working.
+          - runner: macos-latest
             arch: arm64
           - runner: macos-15-intel
             arch: x86_64
