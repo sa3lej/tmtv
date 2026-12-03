@@ -127,8 +127,8 @@ import Viewer from '../layouts/Viewer.astro';
 <style is:global>
   body {
     margin: 0;
-    background: #12151e;
-    color: #e0e0e0;
+    background: #0e100e;
+    color: #d8dcd2;
     -webkit-font-smoothing: antialiased;
     display: flex;
     flex-direction: column;
@@ -137,15 +137,15 @@ import Viewer from '../layouts/Viewer.astro';
     height: 100vh;
     overflow: hidden;
     background-image:
-      radial-gradient(ellipse at 20% 50%, rgba(40, 20, 80, 0.3) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 50%, rgba(20, 40, 80, 0.2) 0%, transparent 60%);
+      radial-gradient(ellipse at 20% 50%, rgba(159, 197, 58, 0.035) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(0, 0, 0, 0) 0%, transparent 60%);
   }
 
   .status {
-    color: #555; font-family: "JetBrains Mono", monospace; font-size: 11px;
+    color: #6b7168; font-family: var(--mono); font-size: 11px;
     letter-spacing: 0.5px; text-transform: uppercase; padding: 6px 12px;
     position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 10;
-    background: rgba(12, 12, 22, 0.8); border-radius: 12px;
+    background: rgba(14, 16, 14, 0.8); border-radius: 12px;
     backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.05);
     transition: opacity 0.8s ease, color 0.4s ease, border-color 0.4s ease;
   }
@@ -156,8 +156,8 @@ import Viewer from '../layouts/Viewer.astro';
   /* Copy toast */
   .copy-toast {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    font-family: "JetBrains Mono", monospace; font-size: 13px;
-    color: #e0e0e0; background: rgba(30, 34, 50, 0.95);
+    font-family: var(--mono); font-size: 13px;
+    color: #d8dcd2; background: rgba(26, 29, 26, 0.95);
     padding: 8px 20px; border-radius: 8px; z-index: 200;
     backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1);
     opacity: 0; transition: opacity 0.3s ease;
@@ -174,24 +174,24 @@ import Viewer from '../layouts/Viewer.astro';
   }
 
   .titlebar {
-    background: linear-gradient(180deg, #2a3040 0%, #222838 100%);
+    background: linear-gradient(180deg, #1f221f 0%, #1a1c1a 100%);
     height: 38px; min-height: 38px; display: flex; align-items: center;
     padding: 0 14px; position: relative; border-bottom: 1px solid rgba(0,0,0,0.4);
   }
   .titlebar-dots { display: flex; align-items: center; gap: 8px; }
   .dot { width: 12px; height: 12px; border-radius: 50%; }
-  .dot.red { background: #ff5f57; box-shadow: 0 0 4px #ff5f57; }
-  .dot.yellow { background: #febc2e; box-shadow: 0 0 4px #febc2e; }
-  .dot.green { background: #28c840; box-shadow: 0 0 4px #28c840; }
+  .dot.red { background: #3a3f3a; }
+  .dot.yellow { background: #3a3f3a; }
+  .dot.green { background: #3a3f3a; }
   .titlebar-text {
     position: absolute; left: 50%; transform: translateX(-50%);
-    color: #888; font-family: "JetBrains Mono", monospace;
+    color: #9aa196; font-family: var(--mono);
     font-size: 12px; font-weight: 500; letter-spacing: 0.3px;
     display: flex; align-items: center; gap: 8px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     max-width: 50%;
   }
-  #titlebar-meta { color: #666; font-size: 10px; font-weight: 400; }
+  #titlebar-meta { color: #7f867b; font-size: 10px; font-weight: 400; }
 
   .titlebar-right {
     position: absolute; right: 14px;
@@ -201,18 +201,18 @@ import Viewer from '../layouts/Viewer.astro';
   /* Connection quality indicator */
   .conn-quality {
     width: 8px; height: 8px; border-radius: 50%;
-    background: #555; display: inline-block;
+    background: #6b7168; display: inline-block;
     transition: background 0.4s ease, box-shadow 0.4s ease;
   }
   .conn-quality.good { background: #28c840; box-shadow: 0 0 4px rgba(40, 200, 64, 0.4); }
   .conn-quality.fair { background: #febc2e; box-shadow: 0 0 4px rgba(254, 188, 46, 0.4); }
   .conn-quality.poor { background: #df6c5a; box-shadow: 0 0 4px rgba(223, 108, 90, 0.4); }
-  .conn-quality.disconnected { background: #555; box-shadow: none; }
+  .conn-quality.disconnected { background: #6b7168; box-shadow: none; }
 
   /* Viewer count badge */
   .viewer-count {
-    font-family: "JetBrains Mono", monospace; font-size: 10px;
-    color: #888; background: rgba(255,255,255,0.06);
+    font-family: var(--mono); font-size: 10px;
+    color: #9aa196; background: rgba(255,255,255,0.06);
     padding: 1px 6px; border-radius: 8px;
     display: inline-flex; align-items: center;
   }
@@ -227,70 +227,70 @@ import Viewer from '../layouts/Viewer.astro';
 
   /* Titlebar button */
   .titlebar-btn {
-    background: none; border: none; color: #666; cursor: pointer;
+    background: none; border: none; color: #7f867b; cursor: pointer;
     padding: 4px; border-radius: 4px; display: flex; align-items: center;
     transition: color 0.2s ease, background 0.2s ease;
   }
   .titlebar-btn:hover { color: #aaa; background: rgba(255,255,255,0.06); }
-  .titlebar-btn:focus-visible { outline: 2px solid #6c9efc; outline-offset: 1px; }
+  .titlebar-btn:focus-visible { outline: 2px solid #9fc53a; outline-offset: 1px; }
 
   .session-mode {
-    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    font-family: var(--mono); font-size: 10px;
     font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
     padding: 2px 8px; border-radius: 3px;
   }
   .session-mode.hidden { display: none; }
-  .session-mode.ro { background: rgba(255,255,255,0.08); color: #888; }
-  .session-mode.rw { background: rgba(61,220,132,0.15); color: #3ddc84; }
+  .session-mode.ro { background: rgba(255,255,255,0.08); color: #9aa196; }
+  .session-mode.rw { background: rgba(159,197,58,0.15); color: #9fc53a; }
 
   /* Search bar */
   .search-bar {
-    background: linear-gradient(180deg, #222838 0%, #1e2430 100%);
+    background: linear-gradient(180deg, #1a1c1a 0%, #171917 100%);
     display: flex; align-items: center; gap: 4px;
     padding: 4px 8px; border-bottom: 1px solid rgba(0,0,0,0.3);
   }
   .search-bar.hidden { display: none; }
   .search-input {
-    font-family: "JetBrains Mono", monospace; font-size: 12px;
-    background: rgba(0,0,0,0.3); color: #e0e0e0;
+    font-family: var(--mono); font-size: 12px;
+    background: rgba(0,0,0,0.3); color: #d8dcd2;
     border: 1px solid rgba(255,255,255,0.08); border-radius: 4px;
     padding: 4px 8px; flex: 1; min-width: 0;
     outline: none; transition: border-color 0.2s ease;
   }
-  .search-input:focus { border-color: rgba(108, 158, 252, 0.4); }
-  .search-input::placeholder { color: #555; }
+  .search-input:focus { border-color: rgba(159, 197, 58, 0.4); }
+  .search-input::placeholder { color: #6b7168; }
   .search-btn {
-    background: none; border: none; color: #666; cursor: pointer;
+    background: none; border: none; color: #7f867b; cursor: pointer;
     padding: 4px; border-radius: 4px; display: flex; align-items: center;
     transition: color 0.2s ease, background 0.2s ease;
   }
   .search-btn:hover { color: #aaa; background: rgba(255,255,255,0.06); }
-  .search-btn:focus-visible { outline: 2px solid #6c9efc; outline-offset: 1px; }
+  .search-btn:focus-visible { outline: 2px solid #9fc53a; outline-offset: 1px; }
 
   .terminal-container {
-    background: #191d27; position: relative; flex: 1 1 0; min-height: 0; overflow: hidden;
+    background: #121412; position: relative; flex: 1 1 0; min-height: 0; overflow: hidden;
   }
 
   /* Reconnect overlay — subtle, sits on top of terminal content */
   .reconnect-overlay {
     position: absolute; inset: 0; z-index: 10;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(25, 29, 39, 0.6);
+    background: rgba(18, 20, 18, 0.6);
     backdrop-filter: blur(2px);
     animation: overlay-fade-in 0.3s ease-out;
   }
   .reconnect-overlay.hidden { display: none; }
   .reconnect-badge {
     display: flex; align-items: center; gap: 8px;
-    font-family: "JetBrains Mono", monospace; font-size: 12px;
-    color: #888; background: rgba(30, 34, 50, 0.9);
+    font-family: var(--mono); font-size: 12px;
+    color: #9aa196; background: rgba(26, 29, 26, 0.9);
     padding: 8px 16px; border-radius: 8px;
     border: 1px solid rgba(255,255,255,0.08);
   }
   .reconnect-spinner {
     width: 14px; height: 14px; border-radius: 50%;
     border: 2px solid rgba(255,255,255,0.1);
-    border-top-color: #6c9efc;
+    border-top-color: #9fc53a;
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin {
@@ -351,12 +351,12 @@ import Viewer from '../layouts/Viewer.astro';
   .theme-tv .tv-dial { display: flex; }
   .tv-dial::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #c0b8a8, #706860); border: 1px solid #585048; }
   .tv-dial::after { content: ''; position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 3px; height: 16px; background: linear-gradient(180deg, #333, #555); border-radius: 2px; }
-  .tv-dial-label { display: none; font-family: "JetBrains Mono", monospace; font-size: 8px; color: #b0a890; text-transform: uppercase; letter-spacing: 1px; margin-top: -2px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+  .tv-dial-label { display: none; font-family: var(--mono); font-size: 8px; color: #b0a890; text-transform: uppercase; letter-spacing: 1px; margin-top: -2px; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
   .theme-tv .tv-dial-label { display: block; }
   .tv-knobs { display: none; gap: 10px; margin-top: auto; padding-top: 10px; }
   .theme-tv .tv-knobs { display: flex; }
   .tv-knob { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e0d8c8, #908878 70%, #686058); border: 2px solid #4a4238; box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.15); }
-  .tv-knob-label { font-family: "JetBrains Mono", monospace; font-size: 6px; color: #a09880; text-transform: uppercase; text-align: center; margin-top: 3px; letter-spacing: 0.5px; text-shadow: 0 1px 1px rgba(0,0,0,0.4); }
+  .tv-knob-label { font-family: var(--mono); font-size: 6px; color: #a09880; text-transform: uppercase; text-align: center; margin-top: 3px; letter-spacing: 0.5px; text-shadow: 0 1px 1px rgba(0,0,0,0.4); }
   .tv-antenna-mount, .tv-antenna-l, .tv-antenna-r { display: none; }
   .theme-tv .tv-antenna-mount, .theme-tv .tv-antenna-l, .theme-tv .tv-antenna-r { display: block; }
   .tv-antenna-mount { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 24px; height: 14px; background: radial-gradient(ellipse at 50% 60%, #666, #444 60%, #333); border-radius: 50% 50% 40% 40%; z-index: 6; border: 1px solid #222; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
@@ -378,7 +378,7 @@ import Viewer from '../layouts/Viewer.astro';
   .error-overlay {
     position: fixed; inset: 0; z-index: 100;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(12, 12, 22, 0.95); backdrop-filter: blur(12px);
+    background: rgba(14, 16, 14, 0.95); backdrop-filter: blur(12px);
     animation: overlay-fade-in 0.3s ease-out;
   }
   @keyframes overlay-fade-in {
@@ -390,26 +390,26 @@ import Viewer from '../layouts/Viewer.astro';
     text-align: center; max-width: 380px; padding: 40px;
   }
   .error-icon {
-    color: #555; margin-bottom: 20px;
+    color: #6b7168; margin-bottom: 20px;
     display: flex; justify-content: center;
   }
   .error-title {
-    font-family: "JetBrains Mono", monospace; font-size: 18px;
-    font-weight: 600; color: #ccc; margin-bottom: 10px;
+    font-family: var(--mono); font-size: 18px;
+    font-weight: 600; color: #e4e7de; margin-bottom: 10px;
   }
   .error-msg {
-    font-family: "JetBrains Mono", monospace; font-size: 12px;
-    color: #666; line-height: 1.6; margin-bottom: 24px;
+    font-family: var(--mono); font-size: 12px;
+    color: #7f867b; line-height: 1.6; margin-bottom: 24px;
   }
   .error-link {
-    display: inline-block; font-family: "JetBrains Mono", monospace;
-    font-size: 12px; color: #6c9efc; text-decoration: none;
-    padding: 8px 20px; border: 1px solid rgba(108, 158, 252, 0.2);
+    display: inline-block; font-family: var(--mono);
+    font-size: 12px; color: #9fc53a; text-decoration: none;
+    padding: 8px 20px; border: 1px solid rgba(159, 197, 58, 0.2);
     border-radius: 8px; transition: all 0.2s ease;
   }
   .error-link:hover {
-    background: rgba(108, 158, 252, 0.1);
-    border-color: rgba(108, 158, 252, 0.4);
+    background: rgba(159, 197, 58, 0.1);
+    border-color: rgba(159, 197, 58, 0.4);
   }
 
   /* Password prompt */
@@ -417,30 +417,30 @@ import Viewer from '../layouts/Viewer.astro';
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
   .password-input {
-    font-family: "JetBrains Mono", monospace; font-size: 14px;
-    background: rgba(255, 255, 255, 0.05); color: #e0e0e0;
+    font-family: var(--mono); font-size: 14px;
+    background: rgba(255, 255, 255, 0.05); color: #d8dcd2;
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;
     padding: 10px 16px; width: 240px; text-align: center;
     outline: none; transition: border-color 0.2s ease;
   }
   .password-input:focus {
-    border-color: rgba(108, 158, 252, 0.4);
+    border-color: rgba(159, 197, 58, 0.4);
   }
-  .password-input::placeholder { color: #555; }
+  .password-input::placeholder { color: #6b7168; }
   .password-error {
-    font-family: "JetBrains Mono", monospace; font-size: 11px;
+    font-family: var(--mono); font-size: 11px;
     color: #df6c5a; margin: 0;
   }
   .password-error.hidden { display: none; }
   .password-submit {
-    font-family: "JetBrains Mono", monospace; font-size: 12px;
-    color: #6c9efc; background: transparent; cursor: pointer;
-    padding: 8px 24px; border: 1px solid rgba(108, 158, 252, 0.2);
+    font-family: var(--mono); font-size: 12px;
+    color: #9fc53a; background: transparent; cursor: pointer;
+    padding: 8px 24px; border: 1px solid rgba(159, 197, 58, 0.2);
     border-radius: 8px; transition: all 0.2s ease;
   }
   .password-submit:hover {
-    background: rgba(108, 158, 252, 0.1);
-    border-color: rgba(108, 158, 252, 0.4);
+    background: rgba(159, 197, 58, 0.1);
+    border-color: rgba(159, 197, 58, 0.4);
   }
 
   /* Session lobby form (shown on error overlay) */
@@ -450,33 +450,33 @@ import Viewer from '../layouts/Viewer.astro';
   }
   .session-form.hidden { display: none; }
   .session-input {
-    font-family: "JetBrains Mono", monospace; font-size: 14px;
-    background: rgba(255, 255, 255, 0.05); color: #e0e0e0;
+    font-family: var(--mono); font-size: 14px;
+    background: rgba(255, 255, 255, 0.05); color: #d8dcd2;
     border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;
     padding: 10px 16px; width: 240px; text-align: center;
     outline: none; transition: border-color 0.2s ease;
   }
   .session-input:focus {
-    border-color: rgba(108, 158, 252, 0.4);
+    border-color: rgba(159, 197, 58, 0.4);
   }
-  .session-input::placeholder { color: #555; }
+  .session-input::placeholder { color: #6b7168; }
   .session-submit {
-    font-family: "JetBrains Mono", monospace; font-size: 12px;
-    color: #6c9efc; background: transparent; cursor: pointer;
-    padding: 8px 24px; border: 1px solid rgba(108, 158, 252, 0.2);
+    font-family: var(--mono); font-size: 12px;
+    color: #9fc53a; background: transparent; cursor: pointer;
+    padding: 8px 24px; border: 1px solid rgba(159, 197, 58, 0.2);
     border-radius: 8px; transition: all 0.2s ease;
   }
   .session-submit:hover {
-    background: rgba(108, 158, 252, 0.1);
-    border-color: rgba(108, 158, 252, 0.4);
+    background: rgba(159, 197, 58, 0.1);
+    border-color: rgba(159, 197, 58, 0.4);
   }
   .session-hint {
-    font-family: "JetBrains Mono", monospace; font-size: 11px;
-    color: #777; margin: 0; line-height: 1.4;
+    font-family: var(--mono); font-size: 11px;
+    color: #8d9489; margin: 0; line-height: 1.4;
   }
   .session-divider {
-    font-family: "JetBrains Mono", monospace; font-size: 11px;
-    color: #555; text-transform: uppercase; letter-spacing: 1px;
+    font-family: var(--mono); font-size: 11px;
+    color: #6b7168; text-transform: uppercase; letter-spacing: 1px;
     margin-bottom: 12px;
   }
   .session-divider.hidden { display: none; }
@@ -485,8 +485,8 @@ import Viewer from '../layouts/Viewer.astro';
   .session-input:focus-visible,
   .password-input:focus-visible,
   .search-input:focus-visible {
-    border-color: #6c9efc;
-    box-shadow: 0 0 0 2px rgba(108, 158, 252, 0.3);
+    border-color: #9fc53a;
+    box-shadow: 0 0 0 2px rgba(159, 197, 58, 0.3);
     outline: none;
   }
   .session-submit:focus-visible,
@@ -494,7 +494,7 @@ import Viewer from '../layouts/Viewer.astro';
   .error-link:focus-visible,
   .search-btn:focus-visible,
   .titlebar-btn:focus-visible {
-    outline: 2px solid #6c9efc;
+    outline: 2px solid #9fc53a;
     outline-offset: 2px;
   }
 
@@ -529,7 +529,7 @@ import Viewer from '../layouts/Viewer.astro';
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .reconnect-spinner { animation: none; border-top-color: #6c9efc; }
+    .reconnect-spinner { animation: none; border-top-color: #9fc53a; }
     .copy-toast { transition: none; }
     .conn-quality { transition: none; }
     .status { transition: none; }

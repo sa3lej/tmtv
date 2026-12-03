@@ -25,15 +25,16 @@
   var OUT_SESSION_MODE  = 15;
   var OUT_CLIPBOARD     = 17;
 
-  var FONT = '"JetBrains Mono", "Fira Code", "SF Mono", "Menlo", monospace';
+  /* System monospace fonts cover box drawing and other terminal glyphs. */
+  var FONT = '"SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace';
   /* macOS Terminal.app "Clear Dark" palette */
   var THEME = {
-    background: '#191d27',
-    foreground: '#e0e0e0',
+    background: '#121412',
+    foreground: '#d8dcd2',
     cursor: '#67b5ed',
-    cursorAccent: '#191d27',
+    cursorAccent: '#121412',
     selectionBackground: 'rgba(39, 61, 76, 0.75)',
-    black: '#191d27',
+    black: '#121412',
     red: '#b45648',
     green: '#6caa71',
     yellow: '#c4ac62',
