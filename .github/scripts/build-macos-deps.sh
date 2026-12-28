@@ -60,7 +60,19 @@ make install_bin install_include install_lib
 
 fetch utf8proc f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111 \
 	https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz
-make -j "$jobs"
+# The library's recorded path is fixed when it is linked, not when installed.
+make -j "$jobs" prefix="$prefix"
 make install prefix="$prefix"
+
+# Programs find these libraries by the path recorded in each of them.
+if [ "$(uname -s)" = Darwin ]; then
+	for lib in "$prefix"/lib/*.dylib; do
+		id=$(otool -D "$lib" | tail -n 1)
+		if [ ! -e "$id" ] || [ "${id#"$prefix"/lib/}" = "$id" ]; then
+			echo "ERROR: $lib records the path $id" >&2
+			exit 1
+		fi
+	done
+fi
 
 ls -l "$prefix/lib" "$prefix/lib/pkgconfig"
