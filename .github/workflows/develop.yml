@@ -83,21 +83,21 @@ jobs:
 
       - name: Install build dependencies
         run: |
-          brew install autoconf automake pkg-config bison \
-            libevent libssh msgpack-c openssl@3 utf8proc jemalloc
+          brew install automake bison
+          .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$(brew --prefix openssl@3)"
 
       - name: Build host with sixel
         # Dynamic linkage is enough for validation; release packaging remains
         # in build.yml. Use Homebrew bison rather than the system's older yacc.
         run: |
           export PATH="$(brew --prefix bison)/bin:$PATH"
-          BREW_PREFIX="$(brew --prefix)"
+          DEPS="$RUNNER_TEMP/deps"
           OPENSSL_PREFIX="$(brew --prefix openssl@3)"
-          export PKG_CONFIG_PATH="${OPENSSL_PREFIX}/lib/pkgconfig:${BREW_PREFIX}/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          export PKG_CONFIG_PATH="$DEPS/lib/pkgconfig:$OPENSSL_PREFIX/lib/pkgconfig"
           sh autogen.sh
           ./configure --enable-sixel --enable-utf8proc --enable-jemalloc \
-            CPPFLAGS="-I${BREW_PREFIX}/include -I${OPENSSL_PREFIX}/include" \
-            LDFLAGS="-L${BREW_PREFIX}/lib -L${OPENSSL_PREFIX}/lib"
+            CPPFLAGS="-I$DEPS/include -I$OPENSSL_PREFIX/include" \
+            LDFLAGS="-L$DEPS/lib -L$OPENSSL_PREFIX/lib"
           grep -q '^DEFS = .* -DENABLE_SIXEL=1' Makefile
           make -j"$(sysctl -n hw.ncpu)"
           ./tmtv -V

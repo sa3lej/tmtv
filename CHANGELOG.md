@@ -18,6 +18,9 @@ release assets are on [GitHub Releases](https://github.com/sa3lej/tmtv/releases)
   not just the SSH connection.
 - Log refused clients and web requests with the reason, instead of reporting
   every probe and wrong password as "SSE handshake failed".
+- Build the macOS binaries from pinned library sources with a single OpenSSL
+  version. The 3.0.0 Apple Silicon binary combined libssh built for OpenSSL 4
+  with OpenSSL 3.
 
 See the [3.0.1 release notes](docs/releases/v3.0.1.md).
 
