@@ -3,7 +3,7 @@
 User-facing changes are grouped by release. The canonical publication history and
 release assets are on [GitHub Releases](https://github.com/sa3lej/tmtv/releases).
 
-## Unreleased
+## 3.0.1 — 2026-12-28
 
 ### Fixed
 
@@ -12,10 +12,14 @@ release assets are on [GitHub Releases](https://github.com/sa3lej/tmtv/releases)
   restarted, inflating the active session count and using session slots. The
   relay also no longer pauses a session while waiting for a keepalive answer.
 - Lower the viewer count as soon as an SSH viewer leaves.
+- Count read-only SSH viewers as read-only. They were shown as read-write, but
+  could never type.
 - Keep increasing the reconnect delay until the relay has accepted the session,
   not just the SSH connection.
 - Log refused clients and web requests with the reason, instead of reporting
   every probe and wrong password as "SSE handshake failed".
+
+See the [3.0.1 release notes](docs/releases/v3.0.1.md).
 
 ## 3.0.0 — 2026-10-27
 

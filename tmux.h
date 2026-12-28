@@ -2406,7 +2406,6 @@ struct client {
 #ifdef TMATE
 	char			 ip_address[64];
 	char			*pubkey;
-	int			 readonly;
 #endif
 };
 TAILQ_HEAD(clients, client);

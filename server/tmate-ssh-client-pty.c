@@ -187,10 +187,8 @@ int tmate_validate_session_token(const char *token)
 void tmate_spawn_pty_client(struct tmate_session *session)
 {
 	struct tmate_ssh_client *client = &session->ssh_client;
-	char *argv_rw[] = {(char *)"attach", NULL};
-	char *argv_ro[] = {(char *)"attach", (char *)"-r", NULL};
-	char **argv = argv_rw;
-	int argc = 1;
+	char *argv[] = {(char *)"attach", NULL};
+	uint64_t flags = CLIENT_UTF8;
 	char *token = client->username;
 	struct stat fstat;
 	int slave_pty;
@@ -251,8 +249,12 @@ connect_ok:
 	 */
 	session->readonly = (strncmp(token, "ro-", 3) == 0);
 	if (session->readonly) {
-		argv = argv_ro;
-		argc = 2;
+		/*
+		 * Same flags as "attach -r", but sent when the client
+		 * identifies itself, so it already counts as read-only when
+		 * the viewer count and join notice go out.
+		 */
+		flags |= CLIENT_READONLY|CLIENT_IGNORESIZE;
 		ssh_echo(client,
 			 "Read-only session. Press Ctrl-Q to disconnect.\r\n");
 	}
@@ -284,8 +286,7 @@ connect_ok:
 	 * tmux 3.6a: client_main(base, argc, argv, flags, feat)
 	 * Added features parameter (0 = none).
 	 */
-	ret = client_main(session->ev_base, argc, argv,
-			  CLIENT_UTF8, 0);
+	ret = client_main(session->ev_base, 1, argv, flags, 0);
 	tmate_flush_pty(session);
 	exit(ret);
 }

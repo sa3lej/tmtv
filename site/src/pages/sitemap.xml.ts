@@ -6,7 +6,7 @@ const site = "https://tmtv.se";
 const pages = [
   { path: "/", lastmod: "2026-11-13" },
   ...docs.map((doc) => ({ path: doc.url, lastmod: doc.updated })),
-  { path: "/releases/", lastmod: "2026-11-13" },
+  { path: "/releases/", lastmod: "2026-12-28" },
   { path: "/releases/3-0/", lastmod: "2026-11-13" },
 ];
 

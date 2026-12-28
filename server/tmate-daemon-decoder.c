@@ -1715,7 +1715,7 @@ static void tmate_input_mode(struct tmate_session *session,
 				continue;
 			if (c->flags & CLIENT_TMATE_VPTY)
 				continue;
-			if (c->readonly)
+			if (c->flags & CLIENT_READONLY)
 				continue;
 			char name[64];
 			snprintf(name, sizeof(name), "ssh-%d", c->pid);

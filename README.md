@@ -2,7 +2,7 @@
 
 Your terminal. Better together. Share a session over SSH or an optional web viewer to pair, troubleshoot and teach. Open source and self-hostable.
 
-**tmtv 3.0.0 is built on tmux 3.8 and sharing protocol 11.** Host and relay must upgrade together. Read the [3.0 release notes and coordinated upgrade guide](docs/releases/v3.0.0.md) and [changelog](CHANGELOG.md) before upgrading a hosting client.
+**tmtv 3.0 is built on tmux 3.8 and sharing protocol 11.** Host and relay must upgrade together. Read the [3.0 release notes and coordinated upgrade guide](docs/releases/v3.0.0.md) and [changelog](CHANGELOG.md) before upgrading a hosting client. The current release is [3.0.1](docs/releases/v3.0.1.md).
 
 ## Quick start
 

@@ -1622,7 +1622,7 @@ static void count_ssh_viewers(int *rw, int *ro)
 		if (tmate_session->vpty_active &&
 		    c->pid == tmate_session->vpty_child_pid)
 			continue;
-		if (c->readonly)
+		if (c->flags & CLIENT_READONLY)
 			(*ro)++;
 		else
 			(*rw)++;
@@ -2797,15 +2797,15 @@ void tmate_notify_client_join(__unused struct tmate_session *session,
 	pack(int, c->pid);
 	pack(string, c->ip_address);
 	pack_string_or_nil(c->pubkey);
-	pack(boolean, c->readonly);
+	pack(boolean, (c->flags & CLIENT_READONLY) != 0);
 
 	tmate_broadcast_viewer_count(session);
 
-	if (session->input_mode_enabled && !c->readonly) {
+	if (session->input_mode_enabled && (~c->flags & CLIENT_READONLY)) {
 		char name[64];
 		snprintf(name, sizeof(name), "ssh-%d", c->pid);
 		tmate_send_user_join(session, c->pid, name,
-				     c->readonly, "ssh");
+				     false, "ssh");
 	}
 }
 
@@ -2825,7 +2825,7 @@ void tmate_notify_client_left(__unused struct tmate_session *session,
 
 	c->flags &= ~CLIENT_TMATE_NOTIFIED_JOIN;
 
-	if (session->input_mode_enabled && !c->readonly)
+	if (session->input_mode_enabled && (~c->flags & CLIENT_READONLY))
 		tmate_send_user_leave(session, c->pid);
 
 	pack(array, 2);

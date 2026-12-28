@@ -323,7 +323,7 @@ static int count_all_viewers(struct tmate_session *session)
 		if (session->vpty_active &&
 		    c->pid == session->vpty_child_pid)
 			continue;
-		if (c->readonly)
+		if (c->flags & CLIENT_READONLY)
 			ssh_ro++;
 		else
 			ssh_rw++;

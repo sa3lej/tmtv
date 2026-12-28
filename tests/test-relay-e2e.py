@@ -394,14 +394,14 @@ set -g invalid-option-E2E_VIEW yes
         print("PASS SSH and SSE RW/RO viewers render parsed terminal output", flush=True)
         def last_viewer_count():
             counts = re.findall(r"Viewer count update: SSH\(rw=(\d+) ro=(\d+)\) Web=(\d+)", (ROOT / "relay.log").read_text(errors="replace"))
-            return (int(counts[-1][0]) + int(counts[-1][1]), int(counts[-1][2])) if counts else None
-        wait_for(lambda: last_viewer_count() == (2, 2), "viewer count includes every viewer")
+            return tuple(map(int, counts[-1])) if counts else None
+        wait_for(lambda: last_viewer_count() == (1, 1, 2), "viewer count includes every viewer")
         leaving = Viewer(rw)
         viewers.append(leaving)
-        wait_for(lambda: last_viewer_count() == (3, 2), "viewer count includes a new SSH viewer")
+        wait_for(lambda: last_viewer_count() == (2, 1, 2), "viewer count includes a new SSH viewer")
         leaving.close()
         viewers.remove(leaving)
-        wait_for(lambda: last_viewer_count() == (2, 2), "viewer count drops when an SSH viewer leaves")
+        wait_for(lambda: last_viewer_count() == (1, 1, 2), "viewer count drops when an SSH viewer leaves")
         print("PASS viewer count follows SSH viewers joining and leaving", flush=True)
         ssh_rw.send(b"printf 'SSH_RW_RESULT\\n'; echo yes > /tmp/e2e/ssh-rw\r")
         wait_for(lambda: (ROOT / "ssh-rw").exists(), "SSH RW input reaches host")
