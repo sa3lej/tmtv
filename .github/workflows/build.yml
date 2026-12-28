@@ -100,7 +100,11 @@ jobs:
 
       - name: Build pinned libraries
         # The image's own openssl@3, not an upgrade of it.
-        run: .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$(brew --prefix openssl@3)"
+        # Later steps, including the unit tests, find everything with pkg-config.
+        run: |
+          OPENSSL="$(brew --prefix openssl@3)"
+          .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$OPENSSL"
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/deps/lib/pkgconfig:$OPENSSL/lib/pkgconfig" >> "$GITHUB_ENV"
 
       - name: Build fully static binary
         run: |
@@ -113,8 +117,6 @@ jobs:
           # Keep jemalloc's Darwin zone-registration constructor: an ordinary
           # archive link can discard zone.o and mix system/jemalloc allocations.
           STATIC_LIBS="$STATIC_LIBS -Wl,-force_load,$DEPS/lib/libjemalloc.a"
-
-          export PKG_CONFIG_PATH="$DEPS/lib/pkgconfig:$OPENSSL/lib/pkgconfig"
 
           sh autogen.sh
           ./configure --enable-utf8proc --enable-sixel --enable-jemalloc \
@@ -137,8 +139,8 @@ jobs:
             exit 1
           fi
           # libssh and libcrypto each embed the OpenSSL version they were built with.
-          strings -a tmtv | grep -E '^OpenSSL [0-9]+\.' | sort -u | tee openssl-versions
-          if [ "$(wc -l < openssl-versions)" -ne 1 ]; then
+          strings -a tmtv | grep -E '^OpenSSL [0-9]+\.' | sort -u | tee "$RUNNER_TEMP/openssl-versions"
+          if [ "$(wc -l < "$RUNNER_TEMP/openssl-versions")" -ne 1 ]; then
             echo "ERROR: Binary mixes OpenSSL versions"
             exit 1
           fi
@@ -178,7 +180,11 @@ jobs:
 
       - name: Build pinned libraries
         # The image's own openssl@3, not an upgrade of it.
-        run: .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$(brew --prefix openssl@3)"
+        # Later steps, including the unit tests, find everything with pkg-config.
+        run: |
+          OPENSSL="$(brew --prefix openssl@3)"
+          .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$OPENSSL"
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/deps/lib/pkgconfig:$OPENSSL/lib/pkgconfig" >> "$GITHUB_ENV"
 
       - name: Build fully static binary
         run: |
@@ -191,8 +197,6 @@ jobs:
           # Keep jemalloc's Darwin zone-registration constructor: an ordinary
           # archive link can discard zone.o and mix system/jemalloc allocations.
           STATIC_LIBS="$STATIC_LIBS -Wl,-force_load,$DEPS/lib/libjemalloc.a"
-
-          export PKG_CONFIG_PATH="$DEPS/lib/pkgconfig:$OPENSSL/lib/pkgconfig"
 
           sh autogen.sh
           ./configure --enable-utf8proc --enable-sixel --enable-jemalloc \
@@ -215,8 +219,8 @@ jobs:
             exit 1
           fi
           # libssh and libcrypto each embed the OpenSSL version they were built with.
-          strings -a tmtv | grep -E '^OpenSSL [0-9]+\.' | sort -u | tee openssl-versions
-          if [ "$(wc -l < openssl-versions)" -ne 1 ]; then
+          strings -a tmtv | grep -E '^OpenSSL [0-9]+\.' | sort -u | tee "$RUNNER_TEMP/openssl-versions"
+          if [ "$(wc -l < "$RUNNER_TEMP/openssl-versions")" -ne 1 ]; then
             echo "ERROR: Binary mixes OpenSSL versions"
             exit 1
           fi

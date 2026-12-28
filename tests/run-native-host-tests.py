@@ -80,6 +80,8 @@ def main():
                 (artifacts / "host-tests.log").read_bytes()).hexdigest()
             (artifacts / "verification.json").write_text(
                 json.dumps(evidence, indent=2) + "\n")
+    if evidence["exitCode"]:
+        print((artifacts / "host-tests.log").read_text(errors="replace"), flush=True)
     print(json.dumps(evidence, indent=2))
     return evidence["exitCode"]
 

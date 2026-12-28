@@ -84,7 +84,10 @@ jobs:
       - name: Install build dependencies
         run: |
           brew install automake bison
-          .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$(brew --prefix openssl@3)"
+          OPENSSL="$(brew --prefix openssl@3)"
+          .github/scripts/build-macos-deps.sh "$RUNNER_TEMP/deps" "$OPENSSL"
+          # Later steps, including the unit tests, find everything with pkg-config.
+          echo "PKG_CONFIG_PATH=$RUNNER_TEMP/deps/lib/pkgconfig:$OPENSSL/lib/pkgconfig" >> "$GITHUB_ENV"
 
       - name: Build host with sixel
         # Dynamic linkage is enough for validation; release packaging remains
@@ -93,7 +96,6 @@ jobs:
           export PATH="$(brew --prefix bison)/bin:$PATH"
           DEPS="$RUNNER_TEMP/deps"
           OPENSSL_PREFIX="$(brew --prefix openssl@3)"
-          export PKG_CONFIG_PATH="$DEPS/lib/pkgconfig:$OPENSSL_PREFIX/lib/pkgconfig"
           sh autogen.sh
           ./configure --enable-sixel --enable-utf8proc --enable-jemalloc \
             CPPFLAGS="-I$DEPS/include -I$OPENSSL_PREFIX/include" \
