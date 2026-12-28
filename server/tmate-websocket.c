@@ -1228,6 +1228,13 @@ static void sse_send_current_status(struct bufferevent *bev)
 	msgpack_sbuffer_destroy(&sbuf);
 }
 
+/*
+ * Read an HTTP request from a web client. Returns 1 for an accepted SSE
+ * stream, 2 for a POST, 0 if more data is needed, -1 on failure, and
+ * SSE_HANDSHAKE_ANSWERED when the request got its full response (a probe,
+ * a CORS preflight or a refusal) and only needs closing.
+ */
+#define SSE_HANDSHAKE_ANSWERED -2
 static int sse_do_handshake(struct ws_client *wc)
 {
 	struct evbuffer *input = bufferevent_get_input(wc->bev);
@@ -1286,7 +1293,7 @@ static int sse_do_handshake(struct ws_client *wc)
 		evbuffer_drain(input, (header_end - data) + 4);
 		bufferevent_write(wc->bev, cors_response,
 				  strlen(cors_response));
-		return -1;
+		return SSE_HANDSHAKE_ANSWERED;
 	}
 
 	/* Accept GET, HEAD, and POST requests */
@@ -1302,7 +1309,7 @@ static int sse_do_handshake(struct ws_client *wc)
 		method_len = 5;
 		is_post_method = true;
 	} else {
-		tmate_debug("SSE rejecting unsupported method");
+		tmate_info("Web request refused: unsupported method");
 		evbuffer_drain(input, (header_end - data) + 4);
 		static const char *method_reject =
 			"HTTP/1.1 405 Method Not Allowed\r\n"
@@ -1312,7 +1319,7 @@ static int sse_do_handshake(struct ws_client *wc)
 			"\r\n";
 		bufferevent_write(wc->bev, method_reject,
 				  strlen(method_reject));
-		return -1;
+		return SSE_HANDSHAKE_ANSWERED;
 	}
 
 	{
@@ -1320,18 +1327,19 @@ static int sse_do_handshake(struct ws_client *wc)
 		const char *path_end = memchr(path_start, ' ',
 					      header_end - path_start);
 		if (!path_end) {
+			tmate_info("Web request refused: malformed request");
 			evbuffer_drain(input, (header_end - data) + 4);
 			bufferevent_write(wc->bev, reject, strlen(reject));
-			return -1;
+			return SSE_HANDSHAKE_ANSWERED;
 		}
 
 		size_t path_len = path_end - path_start;
 
 		if (sse_validate_token(wc, path_start, path_len) < 0) {
-			tmate_debug("SSE token rejected");
+			tmate_info("Web request refused: unknown token");
 			evbuffer_drain(input, (header_end - data) + 4);
 			bufferevent_write(wc->bev, reject, strlen(reject));
-			return -1;
+			return SSE_HANDSHAKE_ANSWERED;
 		}
 
 		/* Password gate: if the session has a password,
@@ -1345,17 +1353,16 @@ static int sse_do_handshake(struct ws_client *wc)
 				pw = sse_extract_password(
 					path_start, path_len);
 			if (!pw) {
-				tmate_debug("SSE password required "
-					    "but not provided");
+				tmate_info("Web request refused: password required");
 				evbuffer_drain(input,
 					(header_end - data) + 4);
 				bufferevent_write(wc->bev,
 					reject_password,
 					strlen(reject_password));
-				return -1;
+				return SSE_HANDSHAKE_ANSWERED;
 			}
 			if (!tmate_check_session_password(pw)) {
-				tmate_debug("SSE wrong password");
+				tmate_info("Web request refused: wrong password");
 				explicit_bzero(pw, strlen(pw));
 				free(pw);
 				evbuffer_drain(input,
@@ -1363,7 +1370,7 @@ static int sse_do_handshake(struct ws_client *wc)
 				bufferevent_write(wc->bev,
 					reject_wrong_password,
 					strlen(reject_wrong_password));
-				return -1;
+				return SSE_HANDSHAKE_ANSWERED;
 			}
 			tmate_debug("SSE password accepted");
 			explicit_bzero(pw, strlen(pw));
@@ -1385,7 +1392,7 @@ static int sse_do_handshake(struct ws_client *wc)
 		evbuffer_drain(input, (header_end - data) + 4);
 		bufferevent_write(wc->bev, head_ok, strlen(head_ok));
 		tmate_debug("HEAD probe handled — no SSE connection created");
-		return -1; /* close after flush */
+		return SSE_HANDSHAKE_ANSWERED; /* close after flush */
 	}
 
 	if (is_post_method) {
@@ -1437,11 +1444,11 @@ static int sse_do_handshake(struct ws_client *wc)
 				"Content-Length: 0\r\n"
 				"Connection: close\r\n"
 				"\r\n";
-			tmate_debug("POST rejected: missing X-Tmtv-Input");
+			tmate_info("Web request refused: missing X-Tmtv-Input");
 			evbuffer_drain(input, (header_end - data) + 4);
 			bufferevent_write(wc->bev, reject_csrf,
 					  strlen(reject_csrf));
-			return -1;
+			return SSE_HANDSHAKE_ANSWERED;
 		}
 		wc->is_post = true;
 		wc->viewer_id = post_viewer_id;
@@ -2282,7 +2289,9 @@ static void on_ws_client_read(__unused struct bufferevent *bev, void *arg)
 	if (!wc->handshake_done) {
 		int ret = sse_do_handshake(wc);
 		if (ret < 0) {
-			tmate_info("SSE handshake failed");
+			if (ret != SSE_HANDSHAKE_ANSWERED)
+				tmate_info("SSE handshake failed: "
+					   "request headers too large");
 			ws_client_free_after_flush(wc);
 			return;
 		}

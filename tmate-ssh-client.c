@@ -525,7 +525,6 @@ SSH_NEW_CHANNEL:
 			ssh_set_blocking(session, 1);
 
 			client->state = SSH_READY;
-			client->tmate_session->reconnect_attempts = 0;
 
 			/* Capability belongs to this transport, never to a previous relay. */
 			client->tmate_session->layout_capability = false;

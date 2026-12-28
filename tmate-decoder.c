@@ -319,6 +319,13 @@ static void handle_ready(struct tmate_session *session,
 	session->tmate_env_ready = 1;
 
 	/*
+	 * Only now has the relay accepted the session. Resetting the backoff
+	 * as soon as SSH connects would make a client that is turned away
+	 * afterwards retry at the shortest delay forever.
+	 */
+	session->reconnect_attempts = 0;
+
+	/*
 	 * Show the startup overlay on first connect only.
 	 * It contains the tip lines (added in tmate_session_start)
 	 * plus the SSH/web URLs (added by handle_notify).

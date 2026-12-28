@@ -492,12 +492,6 @@ server_client_lost(struct client *c)
 	if (cfg_client == c)
 		cfg_client = NULL;
 	c->flags |= CLIENT_DEAD;
-#ifdef TMATE_SERVER_BUILD
-	{
-		extern void tmate_viewer_left(struct client *);
-		tmate_viewer_left(c);
-	}
-#endif
 
 	server_client_clear_overlay(c);
 	status_prompt_clear(c);
@@ -510,6 +504,14 @@ server_client_lost(struct client *c)
 
 	TAILQ_REMOVE(&clients, c, entry);
 	log_debug("lost client %p", c);
+
+#ifdef TMATE_SERVER_BUILD
+	/* After removal, so the viewer count no longer includes this client. */
+	{
+		extern void tmate_viewer_left(struct client *);
+		tmate_viewer_left(c);
+	}
+#endif
 
 	cmd_wait_for_client_lost(c);
 	cmdq_next(c);

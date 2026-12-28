@@ -446,6 +446,7 @@ static void client_bootstrap(struct tmate_session *_session)
 	alarm(0);
 
 	/* The latency callback is set later */
+	ssh_set_counters(session, NULL, &client->ssh_counter);
 	start_keepalive_timer(client, TMATE_SSH_KEEPALIVE_SEC * 1000);
 	register_on_ssh_read(client);
 

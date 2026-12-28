@@ -18,7 +18,7 @@ LIBSSH_CFLAGS := $(shell pkg-config --cflags libssh 2>/dev/null)
 LIBEVENT_CFLAGS := $(shell pkg-config --cflags libevent 2>/dev/null)
 
 UNIT_TESTS = test-msgpack test-version-compare test-tmate-env test-find-session test-input-socket test-hardening test-compat test-json test-proc
-SERVER_TESTS = test-server-header test-session-tmate-ptr test-sse-mux test-server-format test-pty-pending test-resume
+SERVER_TESTS = test-server-header test-session-tmate-ptr test-sse-mux test-server-format test-pty-pending test-resume test-ssh-keepalive
 TMTV ?= ../tmtv
 PYTHON ?= python3
 GC_SECTIONS := $(shell if [ "$$(uname -s)" = Darwin ]; then echo -Wl,-dead_strip; else echo -Wl,--gc-sections; fi)
@@ -119,6 +119,9 @@ test-pty-pending: test-pty-pending.c test-harness.h
 
 test-resume: test-resume.c test-harness.h ../server/tmate-resume.c ../server/tmate-resume.h
 	$(CC) $(CFLAGS) $(PARENT_CPPFLAGS) $(shell pkg-config --cflags libcrypto) -o $@ test-resume.c ../server/tmate-resume.c $(PARENT_LDFLAGS) $(LDFLAGS) $(shell pkg-config --libs libcrypto)
+
+test-ssh-keepalive: test-ssh-keepalive.c test-harness.h ../server/tmate-ssh-latency.c ../server/tmate.h
+	$(CC) $(CFLAGS) $(PARENT_DEFS) $(PARENT_CPPFLAGS) $(MSGPACK_CFLAGS) $(LIBSSH_CFLAGS) $(LIBEVENT_CFLAGS) $(UTF8PROC_CFLAGS) -DTMATE_SERVER_BUILD -I.. -I../server -o $@ $< $(LDFLAGS) $(shell pkg-config --libs libevent)
 
 functional:
 	@echo ""

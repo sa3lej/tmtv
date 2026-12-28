@@ -161,6 +161,7 @@ void tmate_refuse_client(struct tmate_session *s, const char *message)
 	struct timeval tv = {0, 10000};
 	if (s->update_required) return;
 	s->update_required = true;
+	tmate_info("Refusing client: %s", message);
 	tmate_notify("%s", message);
 	tmate_set_env("tmtv_update_required", message);
 	s->ev_update_close = evtimer_new(s->ev_base, update_refusal_close, s);

@@ -182,7 +182,11 @@ extern int tmate_validate_session_token(const char *token);
 /* tmate-ssh-server.c */
 
 #define TMATE_SSH_BANNER "tmtv"
+#ifndef TMATE_SSH_KEEPALIVE_SEC
 #define TMATE_SSH_KEEPALIVE_SEC 30
+#endif
+/* Consecutive silent intervals before a peer is considered gone. */
+#define TMATE_SSH_KEEPALIVE_MAX_MISSED 3
 
 #define TMATE_ROLE_DAEMON	1
 #define TMATE_ROLE_PTY_CLIENT	2
@@ -217,6 +221,9 @@ struct tmate_ssh_client {
 
 	struct event *ev_keepalive_timer;	/* libevent2: heap-allocated */
 	int keepalive_interval_ms;
+	int keepalive_missed;			/* silent intervals in a row */
+	uint64_t keepalive_last_packets;	/* received by the last check */
+	struct ssh_counter_struct ssh_counter;	/* packets seen by libssh */
 };
 
 extern void tmate_ssh_server_main(struct tmate_session *session,
